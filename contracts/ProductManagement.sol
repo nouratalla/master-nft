@@ -77,11 +77,12 @@ contract Marketplace is ReentrancyGuard {
     event SignatureStorage(address indexed verifiedAddress, address indexed redeemer, address indexed nft, uint tokenId, string message, bytes signature);
     event DisputeChallenged(address indexed Seller, address indexed nft, address indexed Buyer, uint tokenId, string IPFShash);
 
-    constructor(uint _feePercent, uint _DeliveryDuration, uint _RedemptionPeriod) {
+    constructor(uint _feePercent, uint _DeliveryDuration, uint _RedemptionPeriod, address _arbitrator) {
         DeliveryDuration = _DeliveryDuration * 1 days;
         RedemptionPeriod = _RedemptionPeriod * 1 days;
         MarketplaceOwner = payable(msg.sender);
-        arbitrator = 0xb5Ee4B7b2366425c71ABd97096079550CF4dF218; // replace with your own test wallet later
+        require(_arbitrator != address(0), "Arbitrator address cannot be zero");
+        arbitrator = _arbitrator;
         feePercent = _feePercent;
     }
 

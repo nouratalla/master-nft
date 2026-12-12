@@ -9,6 +9,7 @@ describe("Marketplace", function () {
   let deployer: any;
   let addr1: any;
   let addr2: any;
+  let arbitrator: any;
 
   const feePercent = 1;
   const deliveryDuration = 7;     // days
@@ -16,13 +17,14 @@ describe("Marketplace", function () {
   const URI = "sample URI";
 
   beforeEach(async function () {
-    [deployer, addr1, addr2] = await ethers.getSigners();
+    [deployer, addr1, addr2, arbitrator] = await ethers.getSigners();
 
     nft = await ethers.deployContract("NFT");
     marketplace = await ethers.deployContract("Marketplace", [
       feePercent,
       deliveryDuration,
       redemptionPeriod,
+      arbitrator.address,
     ]);
   });
 
@@ -214,8 +216,6 @@ describe("Marketplace", function () {
 
   describe("Disputes", function () {
     const price = ethers.parseEther("1");
-    const arbitratorAddress = "0xb5Ee4B7b2366425c71ABd97096079550CF4dF218";
-    let arbitrator: any;
 
     beforeEach(async function () {
       await nft.connect(addr1).mint(URI);
@@ -226,11 +226,6 @@ describe("Marketplace", function () {
       await marketplace.connect(addr2).purchaseItem(1, { value: totalPrice });
       await nft.connect(addr2).setApprovalForAll(await marketplace.getAddress(), true);
       await marketplace.connect(addr2).RedeemNFT(1, { value: price });
-
-      // Impersonate the hardcoded arbitrator address and give it gas money
-      await ethers.provider.send("hardhat_impersonateAccount", [arbitratorAddress]);
-      await ethers.provider.send("hardhat_setBalance", [arbitratorAddress, "0x56BC75E2D63100000"]); // 100 ETH
-      arbitrator = await ethers.getSigner(arbitratorAddress);
     });
 
     it("Should let the buyer open a dispute", async function () {

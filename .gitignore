@@ -31,3 +31,5 @@
 /snapshots
 
 /ignition/deployments/chain-31337
+# Secrets
+presentation_docs/pinata_api_keys.txt
